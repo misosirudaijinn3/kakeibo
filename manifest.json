@@ -1,0 +1,20 @@
+{
+  "name": "かけいぼ",
+  "short_name": "かけいぼ",
+  "description": "一人暮らしのための明るい家計簿アプリ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff4d6",
+  "theme_color": "#ffb347",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

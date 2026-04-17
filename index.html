@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<title>かけいぼ - 一人暮らしの家計簿</title>
+<meta name="description" content="一人暮らしのための明るい家計簿アプリ" />
+<meta name="theme-color" content="#ffb347" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="かけいぼ" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="stylesheet" href="styles.css" />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+<div class="bg-blob blob3"></div>
+
+<header class="app-header">
+  <div class="logo">
+    <span class="logo-icon">🌱</span>
+    <h1>かけいぼ</h1>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="dashboard"><span class="tab-icon">🏠</span>ホーム</button>
+    <button class="tab-btn" data-tab="history"><span class="tab-icon">📋</span>履歴</button>
+    <button class="tab-btn" data-tab="analytics"><span class="tab-icon">📊</span>分析</button>
+    <button class="tab-btn" data-tab="goals"><span class="tab-icon">🎯</span>目標</button>
+    <button class="tab-btn" data-tab="settings"><span class="tab-icon">⚙️</span>設定</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= DASHBOARD ================= -->
+  <section class="tab-panel active" id="tab-dashboard">
+    <div class="summary-cards">
+      <div class="card card-income pop-in">
+        <div class="card-label">今月の収入</div>
+        <div class="card-amount" id="sum-income">¥0</div>
+        <div class="card-icon">💰</div>
+      </div>
+      <div class="card card-expense pop-in" style="animation-delay:.1s">
+        <div class="card-label">今月の支出</div>
+        <div class="card-amount" id="sum-expense">¥0</div>
+        <div class="card-icon">🛒</div>
+      </div>
+      <div class="card card-balance pop-in" style="animation-delay:.2s">
+        <div class="card-label">今月の収支</div>
+        <div class="card-amount" id="sum-balance">¥0</div>
+        <div class="card-icon">✨</div>
+      </div>
+      <div class="card card-avg pop-in" style="animation-delay:.3s">
+        <div class="card-label">1日あたり平均支出</div>
+        <div class="card-amount" id="sum-avg">¥0</div>
+        <div class="card-icon">📅</div>
+      </div>
+    </div>
+
+    <!-- Quick Entry -->
+    <div class="quick-entry pop-in" style="animation-delay:.4s">
+      <div class="qe-header">
+        <h2>✏️ かんたん入力</h2>
+        <div class="type-toggle">
+          <button class="type-btn active" data-type="expense">支出</button>
+          <button class="type-btn" data-type="income">収入</button>
+        </div>
+      </div>
+
+      <div class="amount-row">
+        <div class="amount-display" id="amount-display">0</div>
+        <span class="yen">円</span>
+      </div>
+
+      <div class="keypad">
+        <button class="key">1</button>
+        <button class="key">2</button>
+        <button class="key">3</button>
+        <button class="key">4</button>
+        <button class="key">5</button>
+        <button class="key">6</button>
+        <button class="key">7</button>
+        <button class="key">8</button>
+        <button class="key">9</button>
+        <button class="key key-small">00</button>
+        <button class="key">0</button>
+        <button class="key key-del">⌫</button>
+      </div>
+
+      <div class="category-picker" id="category-picker"></div>
+
+      <div class="meta-row">
+        <label class="meta-item">
+          <span>📅 日付</span>
+          <input type="date" id="entry-date" />
+        </label>
+        <label class="meta-item meta-memo">
+          <span>📝 メモ</span>
+          <input type="text" id="entry-memo" placeholder="任意" maxlength="40" />
+        </label>
+      </div>
+
+      <button class="save-btn" id="save-btn">
+        <span class="save-btn-inner">登録する ✨</span>
+      </button>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-grid">
+      <div class="chart-card pop-in" style="animation-delay:.5s">
+        <h3>🍊 カテゴリ別支出（今月）</h3>
+        <div class="chart-wrap"><canvas id="chart-category"></canvas></div>
+      </div>
+      <div class="chart-card pop-in" style="animation-delay:.6s">
+        <h3>🌿 日別推移（今月）</h3>
+        <div class="chart-wrap"><canvas id="chart-daily"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+  <section class="tab-panel" id="tab-history">
+    <div class="history-controls">
+      <div class="period-switch">
+        <button class="period-btn active" data-period="day">日</button>
+        <button class="period-btn" data-period="month">月</button>
+        <button class="period-btn" data-period="year">年</button>
+        <button class="period-btn" data-period="all">全期間</button>
+      </div>
+      <div class="period-nav">
+        <button class="nav-btn" id="nav-prev">◀</button>
+        <span class="period-label" id="period-label"></span>
+        <button class="nav-btn" id="nav-next">▶</button>
+      </div>
+    </div>
+
+    <div class="history-summary" id="history-summary"></div>
+
+    <div class="history-list" id="history-list"></div>
+  </section>
+
+  <!-- ================= ANALYTICS ================= -->
+  <section class="tab-panel" id="tab-analytics">
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>📈 月別推移（収支）</h3>
+        <div class="chart-wrap chart-wrap-tall"><canvas id="chart-monthly"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>🥗 カテゴリ別（年間）</h3>
+        <div class="chart-wrap chart-wrap-tall"><canvas id="chart-yearly-cat"></canvas></div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">月平均支出</div>
+        <div class="stat-value" id="stat-avg-month">¥0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">月平均収入</div>
+        <div class="stat-value" id="stat-avg-income">¥0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">最大支出日</div>
+        <div class="stat-value" id="stat-max-day">-</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">記録日数</div>
+        <div class="stat-value" id="stat-days">0日</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GOALS ================= -->
+  <section class="tab-panel" id="tab-goals">
+    <div class="goals-header">
+      <h2>🎯 今月の目標</h2>
+      <p class="hint">月の支出目標を設定すると、進み具合が表示されます。</p>
+    </div>
+    <div class="goal-setter">
+      <label>
+        月間支出目標
+        <input type="number" id="goal-expense" placeholder="例: 80000" min="0" />
+      </label>
+      <label>
+        月間貯金目標
+        <input type="number" id="goal-savings" placeholder="例: 30000" min="0" />
+      </label>
+      <button class="save-btn small" id="save-goals"><span class="save-btn-inner">保存</span></button>
+    </div>
+
+    <div class="goal-progress">
+      <div class="progress-card">
+        <h3>🧾 支出目標</h3>
+        <div class="progress-bar"><div class="progress-fill expense" id="progress-expense"></div></div>
+        <div class="progress-text" id="progress-expense-text">-</div>
+      </div>
+      <div class="progress-card">
+        <h3>🐖 貯金目標</h3>
+        <div class="progress-bar"><div class="progress-fill savings" id="progress-savings"></div></div>
+        <div class="progress-text" id="progress-savings-text">-</div>
+      </div>
+    </div>
+
+    <div class="category-goals">
+      <h3>カテゴリ別上限</h3>
+      <p class="hint">カテゴリごとに月の上限を設定。超えるとアラート表示。</p>
+      <div id="category-goals-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="tab-panel" id="tab-settings">
+    <div class="settings-card">
+      <h3>🏷️ カテゴリ管理</h3>
+      <div class="cat-manage">
+        <div class="cat-kind-switch">
+          <button class="cat-kind-btn active" data-kind="expense">支出カテゴリ</button>
+          <button class="cat-kind-btn" data-kind="income">収入カテゴリ</button>
+        </div>
+        <div id="cat-list" class="cat-list"></div>
+        <div class="cat-add">
+          <input type="text" id="new-cat-name" placeholder="カテゴリ名" maxlength="12"/>
+          <input type="text" id="new-cat-icon" placeholder="絵文字" maxlength="2" value="🌼"/>
+          <input type="color" id="new-cat-color" value="#ffb347"/>
+          <button class="save-btn small" id="add-cat-btn"><span class="save-btn-inner">追加</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>💾 データ管理</h3>
+      <div class="data-btns">
+        <button class="ghost-btn" id="export-btn">📤 エクスポート(JSON)</button>
+        <button class="ghost-btn" id="import-btn">📥 インポート</button>
+        <input type="file" id="import-file" accept="application/json" hidden />
+        <button class="ghost-btn danger" id="clear-btn">🗑️ 全データ削除</button>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>🎨 テーマ</h3>
+      <div class="theme-picker">
+        <button class="theme-opt active" data-theme="sunny" style="background:linear-gradient(135deg,#ffa94d,#c4e17f)"></button>
+        <button class="theme-opt" data-theme="citrus" style="background:linear-gradient(135deg,#ff6b35,#a8e063)"></button>
+        <button class="theme-opt" data-theme="peach" style="background:linear-gradient(135deg,#ffb88c,#d4fc79)"></button>
+      </div>
+    </div>
+
+    <div class="settings-card about">
+      <p>🌸 かけいぼ v1.0 — 一人暮らしを応援する家計簿</p>
+    </div>
+  </section>
+</main>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Floating particles -->
+<div id="particles-container"></div>
+
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
